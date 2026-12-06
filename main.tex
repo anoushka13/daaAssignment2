@@ -1,0 +1,582 @@
+%======================================================================
+%  UPES  |  School of Computer Science  |  Mid-Sem Assignment Report
+%  Template for Applied Machine Learning (CSAI2017P) and
+%  Design and Analysis of Algorithms (CSEG3053)
+%
+%  HOW TO USE
+%  1. Overleaf -> New Project -> Upload Project -> choose this .zip.
+%     (Or: New Project -> Blank, paste this file, and upload references.bib.)
+%  2. Fill in the details in the "YOUR DETAILS" block below.
+%  3. Replace every section's placeholder text with your own writing.
+%  4. The blue "Guidance" boxes tell you what each section needs.
+%     When you are finished, change \showguidancetrue to
+%     \showguidancefalse and they will disappear from the PDF.
+%======================================================================
+\documentclass[11pt,a4paper]{article}
+
+%---------------- Packages ----------------
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{qrcode}
+\usepackage{fancyhdr}
+\usepackage{pdflscape}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\input{figures/benchmark_tables_macros}
+
+\definecolor{upesnavy}{HTML}{1F3864}
+\definecolor{guide}{HTML}{EAF1FB}
+\definecolor{codebg}{HTML}{F7F7F7}
+
+%================ YOUR DETAILS (edit these) ================
+\newcommand{\studentname}{Anoushka Chawla}
+\newcommand{\sapid}{590022992}
+\newcommand{\batch}{B18}                          % B15, B16, B17, B18, B21 or B22
+% \newcommand{\course}{Applied Machine Learning (CSAI2017P)}
+\newcommand{\course}{Design and Analysis of Algorithms (CSEG3053)}
+\newcommand{\topic}{Divide and Conquer vs Greedy vs Dynamic Programming: One Problem, Three Approaches}
+\newcommand{\animationlink}{https://github.com/anoushka13/daaAssignment2}
+\newcommand{\submissiondate}{\today}
+\newcommand{\aipercent}{XX}                     % EDIT: your honest estimate of AI-generated content (\%)
+\newcommand{\aitools}{EDIT: name the AI tool(s) you used}
+\newcommand{\aiwhat}{EDIT: describe exactly what the AI tool(s) were used for}
+%============================================================
+
+\newif\ifshowguidance
+\showguidancefalse  % change to \showguidancefalse before final submission
+
+\newtcolorbox{guidancebox}{colback=guide,colframe=upesnavy!60,
+  fonttitle=\bfseries\small,title=Guidance (delete or hide before submitting),
+  fontupper=\small,boxrule=0.5pt,arc=2pt}
+% Shows your screenshot if the file exists, otherwise a grey placeholder box,
+% so the template compiles even before you add images.
+\newcommand{\frameimg}[1]{\IfFileExists{#1}{\includegraphics[width=\linewidth]{#1}}%
+  {\fbox{\parbox[c][0.7\linewidth][c]{0.92\linewidth}{\centering\small\color{gray}add\\\texttt{#1}}}}}
+\newcommand{\guidance}[1]{\ifshowguidance\begin{guidancebox}#1\end{guidancebox}\fi}
+
+\newtcolorbox{keyidea}{colback=upesnavy!4,colframe=upesnavy,
+  fonttitle=\bfseries,title=Key Idea,boxrule=0.6pt,arc=2pt}
+
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{codebg},
+  frame=single,rulecolor=\color{gray!40},breaklines=true,
+  numbers=left,numberstyle=\tiny\color{gray},keywordstyle=\color{upesnavy}\bfseries,
+  commentstyle=\color{gray}\itshape,showstringspaces=false}
+
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\shorttopic}{D\&C vs Greedy vs DP: One Problem, Three Approaches}
+\lhead{\small\textcolor{upesnavy}{\shorttopic}}
+\rhead{\small\studentname\ (\sapid)}
+\cfoot{\small\thepage}
+\setlength{\headheight}{14pt}
+
+\begin{document}
+
+%======================== TITLE PAGE ========================
+\begin{titlepage}
+\centering
+{\large\textsc{UPES, Dehradun}\par}
+{\normalsize School of Computer Science $\cdot$ Artificial Intelligence Cluster\par}
+\vspace{2.2cm}
+{\color{upesnavy}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.6cm}
+{\huge\bfseries\color{upesnavy}\topic\par}
+\vspace{0.4cm}
+{\Large Mid-Semester Assignment Report\par}
+\vspace{0.6cm}
+{\color{upesnavy}\rule{\linewidth}{1.2pt}\par}
+\vspace{2cm}
+\begin{tabular}{rl}
+\textbf{Course:}          & \course \\[3pt]
+\textbf{Student:}         & \studentname \\[3pt]
+\textbf{SAP ID:}          & \sapid \\[3pt]
+\textbf{Batch:}           & \batch \\[3pt]
+\textbf{Semester:}        & III (Aug--Dec 2026) \\[3pt]
+\textbf{Submitted to:}    & Kunwar Siddharth, Assistant Professor \\[3pt]
+\textbf{Date:}            & \submissiondate \\
+\end{tabular}
+\vfill
+\begin{tabular}{c}
+\includegraphics[height=3.2cm]{figures/qr.png}\\[4pt]
+\small Scan to open the animation / code
+\end{tabular}
+\end{titlepage}
+
+%======================== ABSTRACT ========================
+\begin{abstract}
+This report compares three algorithmic paradigms---Divide and Conquer, Greedy and Dynamic
+Programming---by applying each of them to one and the same problem: the 0/1 Knapsack Problem with
+three items and capacity 50. A plain recursive include/exclude solution and a bottom-up tabulation
+both return the optimal value 220 (items B and C), whereas the value-to-weight Greedy heuristic
+returns only 160 (items A and B). We implemented all three algorithms by hand in Python, built an
+interactive Matplotlib animation (recursion tree, greedy selection, DP table and comparison view),
+exported a narrated-free MP4 video, and measured real running times and operation counts for
+growing inputs. The experiments confirm the exponential growth of plain recursion, the speed but
+imperfection of Greedy, and the $O(nW)$ pseudo-polynomial behaviour of Dynamic Programming---and
+show that Dynamic Programming is \emph{not} always the fastest choice. The main lesson is that the
+right paradigm depends on the problem's structure, the correctness required, and the time and memory available.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%======================== 1 INTRODUCTION ========================
+\section{Introduction}
+Many problems in computer science ask for the \emph{best} choice among a huge number of possibilities.
+Three classical paradigms from the course---\emph{Divide and Conquer}, \emph{Greedy} and
+\emph{Dynamic Programming} (DP)---offer different ways to attack such problems~\cite{cormen2022,kleinberg2006,dasgupta2008}.
+Textbooks usually show each paradigm on a different problem (merge sort, activity selection,
+matrix-chain multiplication), which makes it hard to see what really differs. In this project all
+three are applied to the \textbf{same} problem and the \textbf{same} input, so that every difference
+in behaviour, result and cost comes from the strategy alone.
+
+The chosen problem is the 0/1 Knapsack Problem. It is a natural fit because (i) it has an obvious
+recursive formulation, (ii) its sub-problems overlap, which is exactly what DP exploits, and (iii)
+the intuitive Greedy rule fails on it, which makes the limits of Greedy visible. A real-life
+motivation: a courier with a van of limited capacity must decide which parcels to load to maximise
+the total delivery income; each parcel is either loaded or not.
+
+\section{Problem Statement}
+Given $n$ items, item $i$ having weight $w_i$ and value $v_i$, and a knapsack of capacity $W$, choose a
+subset of items whose total weight does not exceed $W$ and whose total value is as large as possible.
+Each item is taken completely or not at all.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}crr@{}}
+\toprule
+\textbf{Item} & \textbf{Weight} $w_i$ & \textbf{Value} $v_i$ \\
+\midrule
+A & 10 & 60 \\
+B & 20 & 100 \\
+C & 30 & 120 \\
+\bottomrule
+\end{tabular}
+\caption{The common input used for all three approaches. Knapsack capacity $W=50$.}
+\label{tab:input}
+\end{table}
+
+All three implementations receive exactly this input (Table~\ref{tab:input}); weights are positive integers and values are non-negative integers.
+
+%======================== 2 INTUITION ========================
+\section{Intuition and Core Idea}
+Imagine packing a bag for a trip with a weight limit.
+\begin{itemize}
+\item \textbf{Divide and Conquer:} take the items one by one and, for each, ask ``what if I pack it?'' and ``what if I leave it?''. Each question becomes a smaller packing problem. Answer both and keep the better one.
+\item \textbf{Greedy:} rank items by ``value per kilogram'' and keep packing the best-ranked item that still fits. It is quick and feels sensible, but it never looks back.
+\item \textbf{Dynamic Programming:} notice that the smaller packing problems repeat. Solve each \emph{once}, write the answer in a table, and look it up whenever it is needed again.
+\end{itemize}
+
+\begin{keyidea}
+Same problem, three strategies: recursion explores everything and repeats work; Greedy commits to the
+locally best choice and can miss the optimum; DP remembers sub-answers and so computes the optimum
+without repetition at the cost of memory.
+\end{keyidea}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=6mm,
+  box/.style={draw=upesnavy,rounded corners,fill=upesnavy!6,minimum width=4.6cm,minimum height=1.5cm,align=center,font=\small},
+  dc/.style={box,draw=blue!70!black,fill=blue!8},
+  gr/.style={box,draw=orange!85!black,fill=orange!10},
+  dp/.style={box,draw=green!50!black,fill=green!10}]
+\node[box,minimum width=6.5cm] (p) {\textbf{0/1 Knapsack}\\ items A, B, C, \; $W=50$};
+\node[dc,below left=10mm and -4mm of p] (d) {\textbf{Divide and Conquer}\\ include / exclude recursion\\ result 220};
+\node[gr,below=10mm of p] (g) {\textbf{Greedy}\\ best $v/w$ first\\ result 160};
+\node[dp,below right=10mm and -4mm of p] (t) {\textbf{Dynamic Programming}\\ table of sub-answers\\ result 220};
+\draw[-{Stealth}] (p) -- (d); \draw[-{Stealth}] (p) -- (g); \draw[-{Stealth}] (p) -- (t);
+\end{tikzpicture}
+\caption{One problem, three strategies, and the value each one returns for the common input.}
+\label{fig:tree}
+\end{figure}
+
+%======================== 3 MATHEMATICS ========================
+\section{Mathematical Formulation}
+Let $x_i\in\{0,1\}$ indicate whether item $i$ is taken. The problem is the integer program
+\begin{equation}
+\max \sum_{i=1}^{n} v_i x_i \quad \text{subject to}\quad \sum_{i=1}^{n} w_i x_i \le W,\quad x_i\in\{0,1\}.
+\label{eq:ip}
+\end{equation}
+There are $2^n$ candidate vectors $x$, which is why brute force is hopeless for large $n$.
+The problem is NP-hard~\cite{karp1972,garey1979}; see~\cite{kellerer2004,martello1990} for a full treatment.
+
+\paragraph{Optimal substructure.} Let $f(i,c)$ be the best value obtainable from items $i,\dots,n-1$ (0-indexed) with remaining capacity $c$. Then
+\begin{equation}
+f(i,c)=\begin{cases}
+0 & i=n \quad(\text{base case}),\\[2pt]
+f(i+1,c) & w_i>c,\\[2pt]
+\max\bigl(f(i+1,c),\; v_i+f(i+1,c-w_i)\bigr) & w_i\le c.
+\end{cases}
+\label{eq:rec}
+\end{equation}
+The answer is $f(0,W)$. The first argument of $\max$ is the \emph{exclude} branch and the second is the \emph{include} branch.
+
+\paragraph{Dynamic-programming table.} Let $dp[i][w]$ be the best value using the \emph{first} $i$ items with capacity $w$:
+\begin{equation}
+dp[i][w]=\begin{cases}
+0 & i=0 \text{ or } w=0,\\[2pt]
+dp[i-1][w] & w_i>w,\\[2pt]
+\max\bigl(dp[i-1][w],\; v_i+dp[i-1][w-w_i]\bigr) & w_i\le w,
+\end{cases}
+\label{eq:dp}
+\end{equation}
+where here $w_i,v_i$ denote the weight and value of the $i$-th item (1-indexed). The answer is $dp[n][W]$.
+
+\paragraph{Greedy rule.} The ratio $r_i=v_i/w_i$ is computed for every item, items are sorted so that $r_{\pi(1)}\ge r_{\pi(2)}\ge\dots\ge r_{\pi(n)}$, and item $\pi(k)$ is taken iff it fits into the remaining capacity.
+
+\paragraph{Running time of the recursion.} Without pruning every call spawns two calls, so
+\begin{equation}
+T(n)=2\,T(n-1)+\Theta(1)\;\Rightarrow\;T(n)=\Theta(2^n).
+\label{eq:rect}
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\linewidth,height=6cm,xlabel={$n$},ylabel={operations},legend pos=north west,grid=major,
+  grid style={gray!20},domain=1:20,samples=40,ymode=log]
+\addplot[blue!70!black,thick]{2^x};           \addlegendentry{$2^n$ (recursion)}
+\addplot[orange!85!black,thick]{x*ln(x)/ln(2)}; \addlegendentry{$n\log_2 n$ (Greedy)}
+\addplot[green!50!black,thick]{x*100};   \addlegendentry{$n\cdot W$ with $W=100$ (DP)}
+\end{axis}
+\end{tikzpicture}
+\caption{Growth of the three cost formulas. Plain recursion grows exponentially in $n$; Greedy and DP grow slowly in $n$ (DP also in proportion to $W$).}
+\label{fig:plot}
+\end{figure}
+
+%======================== 4-6 APPROACHES ========================
+\section{Divide and Conquer Approach}
+The problem $f(i,c)$ is divided into two smaller problems, $f(i+1,c)$ (exclude item $i$) and
+$f(i+1,c-w_i)$ (include item $i$, only if $w_i\le c$); their answers are combined with $\max$.
+This is a recursive decomposition. The two sub-problems are \emph{not} independent in the way merge sort's halves are: different paths of the recursion can reach the same pair $(i,c)$. The plain recursion does not remember results (no memoization), so such \textbf{overlapping sub-problems} are solved again and again.
+
+For the common input the recursion makes 14 calls, but only 13 distinct pairs $(i,c)$: the pair $(3,20)$ appears twice (Figure~\ref{fig:dctree}). With only three items this waste is small; for $n$ items the tree can have up to $2^{n+1}-1$ calls, which is why the time is $O(2^n)$. Only the call stack of depth $n+1$ is alive at any moment, so the auxiliary space is $O(n)$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  level distance=14mm,
+  level 1/.style={sibling distance=78mm},
+  level 2/.style={sibling distance=38mm},
+  level 3/.style={sibling distance=19mm},
+  every node/.style={draw=blue!70!black,rounded corners=2pt,fill=blue!7,minimum width=15mm,font=\scriptsize,align=center,inner sep=2pt},
+  base/.style={draw=teal!70!black,fill=teal!12},
+  rep/.style={draw=magenta!80!black,fill=magenta!10,line width=1.1pt},
+  opt/.style={draw=orange!90!black,fill=yellow!25,line width=1.1pt},
+  exc/.style={dashed}]
+\node[opt] {A, cap 50\\ \textbf{=220}}
+  child {node {B, cap 40\\ =120}
+    child {node {C, cap 20\\ =0}
+      child[exc] {node[base,rep] {BASE 20\\ =0}}}
+    child[exc] {node {C, cap 40\\ =120}
+      child {node[base] {BASE 10\\ =0}}
+      child[exc] {node[base] {BASE 40\\ =0}}}}
+  child[exc] {node[opt] {B, cap 50\\ \textbf{=220}}
+    child {node[opt] {C, cap 30\\ \textbf{=120}}
+      child {node[base,opt] {BASE 0\\ =0}}
+      child[exc] {node[base] {BASE 30\\ =0}}}
+    child[exc] {node {C, cap 50\\ =120}
+      child {node[base,rep] {BASE 20\\ =0}}
+      child[exc] {node[base] {BASE 50\\ =0}}}};
+\end{tikzpicture}
+\caption{Recursion tree for the common input (solid edge = include, dashed = exclude). The orange path is the optimal selection (exclude A, include B, include C); the two pink nodes are the repeated sub-problem $f(3,20)$. Node values are the values returned to the parent.}
+\label{fig:dctree}
+\end{figure}
+
+\section{Greedy Approach}
+The Greedy heuristic ranks the items by $r_i=v_i/w_i$: $r_A=6$, $r_B=5$, $r_C=4$. It takes A (remaining capacity $50\to40$), then B ($40\to20$), and rejects C because $30>20$. The result is $\{A,B\}$ with value $160$, which is \emph{not} optimal because $\{B,C\}$ is worth $220$. Greedy used up capacity on the item with the best ratio, leaving too little room for the pair that is jointly better. Fractional items are not allowed; if they were, the same ratio rule would be optimal (Fractional Knapsack), but that is a different problem~\cite{cormen2022}.
+
+The \emph{Greedy-choice property} (a locally best choice can be extended to a globally optimal solution) holds for Fractional Knapsack but not for 0/1 Knapsack. The sorting dominates the time: $O(n\log n)$. In our implementation a ratio list and an index list of $n$ numbers are created and Python's Timsort may use up to $O(n)$ extra memory, so the auxiliary space of \emph{this implementation} is $O(n)$ (an in-place sort would reduce it to $O(1)$ besides the output).
+
+\section{Dynamic Programming Approach}
+The bottom-up tabulation computes Equation~\eqref{eq:dp} row by row. Row $0$ and column $0$ are the base cases. Each cell needs only two cells of the previous row, so every sub-problem is solved exactly once. Table~\ref{tab:dp} shows the finished table for the common input (capacities are shown in steps of $10$; because all weights are multiples of $10$, the omitted columns repeat the column on their left---the program still computes every capacity $0,\dots,50$).
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l|rrrrrr@{}}
+\toprule
+ & $w=0$ & 10 & 20 & 30 & 40 & 50 \\
+\midrule
+$i=0$ (no item) & 0 & 0 & 0 & 0 & 0 & 0 \\
+$i=1$ (A: 10, 60) & 0 & 60 & 60 & 60 & 60 & 60 \\
+$i=2$ (B: 20, 100) & 0 & 60 & 100 & 160 & 160 & 160 \\
+$i=3$ (C: 30, 120) & 0 & 60 & 100 & 160 & 180 & \textbf{220} \\
+\bottomrule
+\end{tabular}
+\caption{Completed DP table $dp[i][w]$. The answer is $dp[3][50]=220$.}
+\label{tab:dp}
+\end{table}
+
+\paragraph{Backtracking.} Start at $(3,50)$: $dp[3][50]=220\ne dp[2][50]=160$, so C was taken and $w\leftarrow 50-30=20$. At $(2,20)$: $dp[2][20]=100\ne dp[1][20]=60$, so B was taken and $w\leftarrow 0$. At $(1,0)$: $dp[1][0]=dp[0][0]$, so A was not taken. The selected items are $\{B,C\}$.
+
+\paragraph{Why storing results helps.} The recursion in Equation~\eqref{eq:rec} re-solved $f(3,20)$; the table computes each pair once and merely reads it afterwards. The cost is $n\cdot W$ cells, so $O(nW)$ time and $O(nW)$ space. Because $W$ is a \emph{number} whose binary encoding has only $\log_2 W$ bits, $O(nW)$ is exponential in the input \emph{length}; such a bound is called \textbf{pseudo-polynomial}. Doubling the capacity doubles the work, though the input grows by a single bit.
+\paragraph{Memoization versus tabulation.} Adding a dictionary to the recursion of Section~5 (top-down memoization) would have the same effect and $O(nW)$ worst-case cost; tabulation fills the table bottom-up without recursion. Our program implements tabulation, as required.
+
+%======================== 11 ALGORITHMS ========================
+\section{Algorithms and Pseudocode}
+
+\begin{algorithm}[h]
+\caption{Divide and Conquer: \textsc{KnapRec}$(i,c)$}
+\KwIn{item index $i$, remaining capacity $c$ (arrays $w,v$ and $n$ are global)}
+\KwOut{maximum value using items $i,\dots,n-1$ within capacity $c$}
+\If{$i=n$}{\Return $0$\;}
+include $\gets -1$\;
+\If{$w[i]\le c$}{include $\gets v[i]+\textsc{KnapRec}(i+1,\,c-w[i])$\;}
+exclude $\gets \textsc{KnapRec}(i+1,\,c)$\;
+\Return $\max(\text{include},\text{exclude})$\;
+\end{algorithm}
+
+\begin{algorithm}[h]
+\caption{Greedy heuristic for 0/1 Knapsack}
+\KwIn{$w[0..n-1]$, $v[0..n-1]$, capacity $W$}
+\KwOut{total value and selected items}
+\For{$i\gets 0$ \KwTo $n-1$}{$r[i]\gets v[i]/w[i]$\;}
+order $\gets$ indices sorted by $r$ in descending order\;
+remaining $\gets W$;\quad total $\gets 0$;\quad selected $\gets\emptyset$\;
+\ForEach{$i$ in order}{
+  \If{$w[i]\le$ remaining}{add $i$ to selected; remaining $\gets$ remaining $-\,w[i]$; total $\gets$ total $+\,v[i]$\;}
+}
+\Return total, selected\;
+\end{algorithm}
+
+\begin{algorithm}[h]
+\caption{Dynamic Programming (tabulation) and backtracking}
+\KwIn{$w[0..n-1]$, $v[0..n-1]$, capacity $W$}
+\KwOut{maximum value and selected items}
+create $dp[0..n][0..W]$ filled with $0$ \tcp*{base cases}
+\For{$i\gets 1$ \KwTo $n$}{
+  \For{$c\gets 1$ \KwTo $W$}{
+    \eIf{$w[i-1]>c$}{$dp[i][c]\gets dp[i-1][c]$\;}
+    {$dp[i][c]\gets\max\bigl(dp[i-1][c],\;v[i-1]+dp[i-1][c-w[i-1]]\bigr)$\;}
+  }
+}
+$c\gets W$;\quad selected $\gets\emptyset$\;
+\For{$i\gets n$ \KwTo $1$}{
+  \If{$dp[i][c]\ne dp[i-1][c]$}{add $i-1$ to selected; $c\gets c-w[i-1]$\;}
+}
+\Return $dp[n][W]$, selected\;
+\end{algorithm}
+
+Core of the Python implementation of the recursion (\texttt{divide\_and\_conquer.py}):
+\begin{lstlisting}[language=Python]
+def _solve(weights, values, i, cap, counter):
+    counter[0] += 1                      # count the call
+    if i == len(weights):                # base case
+        return 0
+    include_value = -1                   # -1 = "does not fit"
+    if weights[i] <= cap:
+        include_value = values[i] + _solve(weights, values, i + 1,
+                                           cap - weights[i], counter)
+    exclude_value = _solve(weights, values, i + 1, cap, counter)
+    return max(include_value, exclude_value)
+\end{lstlisting}
+
+%======================== 12 WORKED EXAMPLE ========================
+\section{Step-by-Step Worked Example}
+\paragraph{Divide and Conquer.} Table~\ref{tab:trace-dc} lists the returns of the recursion in the order they happen (Figure~\ref{fig:dctree}).
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+\textbf{\#} & \textbf{Call returning} & \textbf{Include} & \textbf{Exclude $\Rightarrow$ result} \\
+\midrule
+1 & $f(2,20)$, item C & not allowed ($30>20$) & $f(3,20)=0\Rightarrow 0$ \\
+2 & $f(2,40)$, item C & $120+0=120$ & $0\Rightarrow 120$ \\
+3 & $f(1,40)$, item B & $100+0=100$ & $120\Rightarrow 120$ \\
+4 & $f(2,30)$, item C & $120+0=120$ & $0\Rightarrow 120$ \\
+5 & $f(2,50)$, item C & $120+0=120$ & $0\Rightarrow 120$ \\
+6 & $f(1,50)$, item B & $100+120=220$ & $120\Rightarrow 220$ \\
+7 & $f(0,50)$, item A (root) & $60+120=180$ & $220\Rightarrow \mathbf{220}$ \\
+\bottomrule
+\end{tabular}
+\caption{Returns of the internal calls. The root takes the exclude branch, so A is not selected.}
+\label{tab:trace-dc}
+\end{table}
+
+\paragraph{Greedy.}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}cllrrl@{}}
+\toprule
+\textbf{Step} & \textbf{Item (ratio)} & \textbf{Fits?} & \textbf{Remaining} & \textbf{Value} & \textbf{Action} \\
+\midrule
+1 & A ($60/10=6$) & $10\le 50$ yes & $40$ & $60$ & take \\
+2 & B ($100/20=5$) & $20\le 40$ yes & $20$ & $160$ & take \\
+3 & C ($120/30=4$) & $30\le 20$ no & $20$ & $160$ & reject \\
+\bottomrule
+\end{tabular}
+\caption{Greedy trace: result $\{A,B\}$, value 160 (optimum is 220).}
+\end{table}
+
+\paragraph{Dynamic Programming.} Two example cells of Table~\ref{tab:dp}:
+\begin{align*}
+dp[2][30]&=\max\bigl(dp[1][30],\,100+dp[1][10]\bigr)=\max(60,160)=160,\\
+dp[3][50]&=\max\bigl(dp[2][50],\,120+dp[2][20]\bigr)=\max(160,220)=220.
+\end{align*}
+Backtracking was shown in Section~7.
+
+%======================== 13 ANIMATION ========================
+\section{Animation and Software Demonstration}
+\textbf{Tool used:} Python with Matplotlib~\cite{hunter2007} and NumPy~\cite{harris2020}; the video is encoded with FFmpeg.\\
+\textbf{Link:} \url{\animationlink}\\
+\textbf{How to run:} \texttt{pip install -r requirements.txt} then \texttt{python main.py} (interactive window); \texttt{python main.py --video} exports \texttt{animation.mp4}; \texttt{python main.py --benchmark} repeats the measurements; \texttt{python main.py --test} runs the unit tests.\\
+\textbf{What the viewer can change:} start / pause / reset, next and previous step, animation speed, the algorithm (Divide and Conquer, Greedy, Dynamic Programming or the comparison view), the knapsack capacity, and the item weights and values (up to five items so the recursion tree stays readable).
+
+Every algorithm module records an \emph{event list} while it runs; one drawing function renders step $s$ of the event list. The interactive window, the video and the screenshots below all use this one function, so what is shown is what the algorithm really did. The four screenshots on the following pages were saved from the interactive window itself (they include its control buttons).
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/screenshot_dc_final.png}
+\caption{Screenshot: Divide and Conquer. The completed recursion tree with Include/Exclude branches, remaining capacity at every node, base cases (teal), the repeated sub-problem (pink), returned values and the optimal path (gold).}
+\label{fig:shot-dc}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/screenshot_greedy_mid.png}
+\caption{Screenshot: Greedy. Items sorted by $v/w$; A and B are in the knapsack, C is being checked and will be rejected ($30>20$).}
+\label{fig:shot-gr}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/screenshot_dp_mid.png}
+\caption{Screenshot: Dynamic Programming, mid-fill. The cell $dp[2][40]$ is computed from the Exclude source (purple) and the Include source (blue); the formula appears below the table.}
+\label{fig:shot-dp}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/screenshot_compare.png}
+\caption{Screenshot: final side-by-side comparison of the three approaches, with the bar chart of final values.}
+\label{fig:shot-cmp}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/screenshot_dp_final.png}
+\caption{Screenshot: Dynamic Programming after backtracking; the gold arrows lead from $dp[3][50]$ to $dp[0][0]$ and mark items C and B as taken.}
+\label{fig:shot-dpf}
+\end{figure}
+\end{landscape}
+
+%======================== 14 EXPERIMENTS ========================
+\section{Experimental Results}
+\textbf{What is measured.} Running time is wall-clock time from Python's \texttt{time.perf\_counter()} (median of several repeats; one run when a run is slow). Operation counts are counted inside the implementations: for Divide and Conquer the number of recursive calls; for Greedy the $n$ ratio computations plus the comparisons made by the sort plus the $n$ fit checks; for Dynamic Programming the number of table cells computed ($n\times W$). These count different kinds of work, so only their \emph{growth} should be compared, not their absolute sizes. Instances are random but seeded (weights 5--50, values 10--100, $W$ = half of the total weight unless stated). The values returned by Divide and Conquer and DP were checked to be equal in every run, and Greedy never exceeded them. The measurements were taken on: \benchmachine. Times depend on the machine and will differ on another computer; the benchmark can be rerun with \texttt{python main.py --benchmark}.
+
+\input{figures/benchmark_tables}
+
+\begin{figure}[ht]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/time_vs_n.png}\caption{Time vs.\ $n$ (all three).}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/operations_vs_n.png}\caption{Counted operations vs.\ $n$.}\end{subfigure}
+\caption{Experiment A. The recursion's curve is a straight line on a log scale (exponential growth); the DP and Greedy curves grow slowly.}
+\label{fig:expA}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/time_large_n.png}\caption{Greedy vs.\ DP for larger $n$.}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/time_vs_capacity.png}\caption{$n=14$ fixed, growing $W$.}\end{subfigure}
+\caption{Experiments B and C. DP's time grows in proportion to $W$, whereas the recursion does not depend on $W$ once every item fits.}
+\label{fig:expBC}
+\end{figure}
+
+\paragraph{Observations (from Tables~\ref{tab:expA}--\ref{tab:expC}).}
+\begin{itemize}
+\item For $n\le 10$ plain recursion was as fast as or faster than DP in our runs (for example $n=4$: 19 calls versus 200 cells), because DP always fills $n\times W$ cells. From $n=12$ on DP was faster, and at $n=22$ the recursion needed 4\,574\,070 calls while DP computed 5\,786 cells.
+\item With $n=14$ fixed and $W=100\,000$, the recursion (32\,767 calls) was \emph{faster} than DP (1\,400\,000 cells): DP's cost follows $W$, not only $n$.
+\item Greedy was the fastest in every experiment, but over \greedyInstances\ random instances with $n=10$ it matched the optimum only \greedyOptimal\ times; on average it reached \greedyMeanRatio\,\% of the optimal value and in the worst instance \greedyMinRatio\,\%.
+\end{itemize}
+
+%======================== 15 COMPARISON ========================
+\section{Comparative Analysis}
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{3.3cm}p{3.7cm}p{3.7cm}p{3.7cm}@{}}
+\toprule
+\textbf{Parameter} & \textbf{Divide and Conquer} & \textbf{Greedy} & \textbf{Dynamic Programming} \\
+\midrule
+Strategy & Recursive decomposition & Locally best choice & Store sub-problem results \\
+Selected items & B, C & A, B & B, C \\
+Maximum value returned & 220 & 160 & 220 \\
+Optimal solution guaranteed & Yes & No & Yes \\
+Time complexity & $O(2^n)$ & $O(n\log n)$ & $O(nW)$ \\
+Auxiliary space & $O(n)$ & implementation-dependent (here $O(n)$) & $O(nW)$ \\
+Main limitation & Repeated computation & May miss optimal solution & Higher memory usage \\
+\bottomrule
+\end{tabular}
+\caption{Side-by-side comparison for the common example (the same table is shown at the end of the animation).}
+\label{tab:cmp}
+\end{table}
+
+Figure~\ref{fig:shot-cmp} places the recursion tree, the greedy selection and the DP table next to each other and Figure~\ref{fig:bar} compares the final values.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.55\linewidth]{figures/bar_final_values.png}
+\caption{Final value returned by each approach for the common example.}
+\label{fig:bar}
+\end{figure}
+
+Dynamic Programming is \textbf{not} always the fastest: the experiments show plain recursion winning for very small $n$ and for a huge capacity $W$, and Greedy being faster than both whenever an approximate answer is acceptable. Performance depends on the number of items, the size of the capacity and the structure of the instance.
+
+%======================== 16 COMPLEXITY ========================
+\section{Time and Space Complexity}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{3.3cm}p{5.6cm}p{6.6cm}@{}}
+\toprule
+\textbf{Approach} & \textbf{Time} & \textbf{Auxiliary space} \\
+\midrule
+Divide and Conquer & $O(2^n)$: $T(n)=2T(n-1)+\Theta(1)$ & $O(n)$: recursion stack of depth $n+1$ \\
+Greedy & $O(n\log n)$: sorting dominates & $O(n)$ in this implementation (ratio list, index list, Timsort) \\
+Dynamic Programming & $O(nW)$: $nW$ cells, $O(1)$ each & $O(nW)$: full table (kept for backtracking) \\
+\bottomrule
+\end{tabular}
+\caption{Complexities. For DP the space can be reduced to $O(W)$ if only the value (not the item set) is needed, by keeping two rows (not implemented here).}
+\end{table}
+The recursion's $\Theta(2^n)$ bound is worst-case: our implementation does not call the include branch when an item does not fit, so some instances are cheaper (Table~\ref{tab:expC}, small $W$), but the worst case (every item fits) is exactly $2^{n+1}-1$ calls ($32\,767$ for $n=14$ in Table~\ref{tab:expC}). The DP bound is pseudo-polynomial as explained in Section~7.
+
+%======================== 17 ADV/LIM ========================
+\section{Advantages and Limitations}
+\begin{itemize}
+\item \textbf{Divide and Conquer:} \emph{+} simple, follows the definition, always optimal, little memory; \emph{--} repeats sub-problems, exponential time, practical only for small $n$.
+\item \textbf{Greedy:} \emph{+} very fast and easy; optimal for Fractional Knapsack; \emph{--} no optimality guarantee for 0/1 Knapsack, never reconsiders a choice, correctness must be proved for each problem.
+\item \textbf{Dynamic Programming:} \emph{+} always optimal, each sub-problem solved once, polynomial in $n$ and $W$; \emph{--} $O(nW)$ memory, slow for very large $W$, requires integer capacities.
+\end{itemize}
+
+%======================== 18 APPLICATIONS ========================
+\section{Real-World Applications}
+Knapsack-type decisions appear whenever a limited resource must be distributed over indivisible choices~\cite{kellerer2004,martello1990}: choosing which projects to fund within a budget, loading cargo into a container or truck of limited capacity, selecting advertisements for a limited time slot, and cutting stock or allocating memory. Which paradigm is appropriate depends on the situation: a small, exact decision (few projects) can use DP; a very large instance where an approximate answer is enough can use Greedy-style heuristics; a tiny instance can even be solved by plain recursion.
+
+%======================== 19 CONCLUSION ========================
+\section{Conclusion}
+On the same input, recursion and DP returned the optimal value 220 (items B and C) while Greedy returned 160 (items A and B). Recursion repeated work, DP stored it, and Greedy never looked back. The measurements showed exponential growth for recursion, $O(nW)$ growth for DP and negligible time for Greedy, and also showed that DP is not universally fastest. The main takeaway is that algorithm selection depends on the problem's properties, the correctness required, and the time and memory available. A question for further study: how close can a modified Greedy rule (for example, taking the better of Greedy's result and the single most valuable item) come to the optimum, and what approximation guarantees does it have~\cite{kellerer2004}?
+
+%======================== DECLARATION ========================
+\section*{Declaration of AI Tool Use}
+\addcontentsline{toc}{section}{Declaration of AI Tool Use}
+\noindent\textbf{Tools used:} \aitools\\
+\textbf{What for:} \aiwhat\\
+\textbf{Approximate share of AI-generated content:} \aipercent\%\\[6pt]
+\emph{(These three fields are placeholders: please complete them truthfully and compare the percentage with the limit stated in your course plan.)}\\[6pt]
+I confirm that this report and the animation are my own individual work.\\[14pt]
+Signature: \rule{4cm}{0.4pt} \hfill Date: \rule{3cm}{0.4pt}
+
+%======================== REFERENCES ========================
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\end{document}
